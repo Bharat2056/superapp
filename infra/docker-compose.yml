@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: superapp_pg
+    environment:
+      POSTGRES_USER: superapp
+      POSTGRES_PASSWORD: superapp_dev_password
+      POSTGRES_DB: superapp
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+      - ./migrations:/docker-entrypoint-initdb.d
+
+  redis:
+    image: redis:8-alpine
+    container_name: superapp_redis
+    ports:
+      - "6379:6379"
+
+  elasticsearch:
+    image: elasticsearch:9.5.5
+    container_name: superapp_es
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+
+  s3:
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    container_name: superapp_s3
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: superappadmin
+      MINIO_ROOT_PASSWORD: superapp_s3_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - s3_data:/data
+
+volumes:
+  pg_data:
+  s3_data:
